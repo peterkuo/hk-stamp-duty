@@ -46,3 +46,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs hk-stamp-duty
 ## 已知限制與下一步
 - 第 1 標準（非住宅／商業物業或特定應稅交易）與額外邊際案例未納入本首版。
 - 待「GH 發布員」建倉推送並啟用 Pages；日後轉正（移除 `Beta`）前須通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T21:02:06.589Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/hk-stamp-duty（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/hk-stamp-duty/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs hk-stamp-duty --sync --queue` 投遞至 `webApps` 待合批收錄。
