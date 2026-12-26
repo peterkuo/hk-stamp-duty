@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="HK Property &amp; Lease Stamp — calculate Hong Kong Ad Valorem Stamp Duty (Scale 2 incl. HK$100 up to HK$4M) and Tenancy Agreement Stamp Duty (0.25% / 0.5% / 1%) offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HK Property &amp; Lease Stamp">
+  <meta property="og:description" content="Calculate Hong Kong Property Scale 2 (HK$100 up to HK$4M) and Lease Stamp Duty offline.">
+  <title>HK Property &amp; Lease Stamp</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #1f2924;
+  --muted: #56635c;
+  --accent: #1d5c4f;
+  --accent-soft: #e4efec;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang HK", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.2rem, 108px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+
+.mode-tab {
+  background: transparent;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+}
+
+.mode-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0001;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 8px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-tone="warn"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#dutyTotal {
+  font-size: clamp(2rem, 7vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.panel-group {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper input[type="number"],
+.lease-fine-grid input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.pill-btn[aria-pressed="true"],
+.seg-btn[aria-pressed="true"],
+.pill-sm[aria-pressed="true"],
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.term-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  min-height: 46px;
+  padding: 7px 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.lease-fine-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.dup-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-duty { background: var(--accent) }
+.swatch-cap { border-top: 2px dashed #9a5b13; height: 0 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#dutySvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.tier-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tier-chip {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.tier-chip[data-active="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .lease-fine-grid { grid-template-columns: 1fr 1fr }
+  .dup-field { grid-column: 1 / -1 }
+  .tier-bars { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1f29244d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">HK Property &amp; Lease Stamp</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Stamp duty type">
+      <button type="button" class="mode-tab" role="tab" data-mode="property" data-text="modeProperty" aria-selected="true">Property (Scale 2)</button>
+      <button type="button" class="mode-tab" role="tab" data-mode="lease" data-text="modeLease" aria-selected="false">Tenancy / Lease</button>
+    </nav>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="propHeroLabel">Ad Valorem Stamp Duty (Scale 2)</span>
+        <span id="statusPill" class="status-pill" data-tone="ok">HK$100 Flat Tier</span>
+      </div>
+      <div class="hero-metric">
+        <output id="dutyTotal" dir="ltr">HK$100</output>
+        <span id="subMeta" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="insightText" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div id="propertyPanel" class="panel-group">
+        <div class="field">
+          <label for="priceInput" class="label" data-text="propPriceLabel">Property price / value (HKD)</label>
+          <div class="stepper">
+            <button id="priceDown" type="button" aria-label="−HK$100k">−100k</button>
+            <input id="priceInput" type="number" inputmode="numeric" min="100000" max="500000000" step="50000" value="4000000">
+            <button id="priceUp" type="button" aria-label="+HK$100k">+100k</button>
+          </div>
+          <input id="priceRange" type="range" min="1000000" max="15000000" step="50000" value="4000000" aria-label="Property price slider">
+        </div>
+        <div class="field">
+          <span class="label" data-text="propQuickLabel">Common HK prices</span>
+          <div class="preset-row" dir="ltr">
+            <button type="button" class="pill-btn" data-price="4000000">HK$4M</button>
+            <button type="button" class="pill-btn" data-price="6000000">HK$6M</button>
+            <button type="button" class="pill-btn" data-price="8000000">HK$8M</button>
+            <button type="button" class="pill-btn" data-price="12000000">HK$12M</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="leasePanel" class="panel-group" hidden>
+        <div class="field">
+          <label for="rentInput" class="label" data-text="rentLabel">Monthly rent (HKD)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="−HK$500">−500</button>
+            <input id="rentInput" type="number" inputmode="numeric" min="500" max="2000000" step="500" value="18000">
+            <button id="rentUp" type="button" aria-label="+HK$500">+500</button>
+          </div>
+          <div class="preset-row" dir="ltr">
+            <button type="button" class="pill-btn" data-rent="12000">$12k</button>
+            <button type="button" class="pill-btn" data-rent="18000">$18k</button>
+            <button type="button" class="pill-btn" data-rent="25000">$25k</button>
+            <button type="button" class="pill-btn" data-rent="40000">$40k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="termLabel">Lease term</span>
+          <div class="term-grid">
+            <button type="button" class="seg-btn" data-term="12" data-text="term1yr">≤ 1 yr (0.25%)</button>
+            <button type="button" class="seg-btn" data-term="24" data-text="term2yr">2 yrs (0.5%)</button>
+            <button type="button" class="seg-btn" data-term="36" data-text="term3yr">3 yrs (0.5%)</button>
+            <button type="button" class="seg-btn" data-term="48" data-text="term4yr">&gt; 3 yrs (1.0%)</button>
+            <button type="button" class="seg-btn" data-term="uncertain" data-text="termUncertain">Uncertain (0.25%)</button>
+          </div>
+        </div>
+
+        <div class="lease-fine-grid">
+          <div class="field">
+            <label for="monthsInput" class="label" data-text="monthsLabel">Exact term (months)</label>
+            <input id="monthsInput" type="number" inputmode="numeric" min="1" max="120" step="1" value="24">
+          </div>
+          <div class="field">
+            <label for="rentFreeInput" class="label" data-text="rentFreeLabel">Rent-free (months)</label>
+            <input id="rentFreeInput" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="0">
+          </div>
+          <div class="field dup-field">
+            <span class="label" data-text="dupLabel">Duplicates (HK$5 each)</span>
+            <div class="dup-row">
+              <button type="button" class="pill-sm" data-dup="0" data-text="dupNone">0</button>
+              <button type="button" class="pill-sm" data-dup="1" data-text="dupOne">1 (HK$5)</button>
+              <button type="button" class="pill-sm" data-dup="2" data-text="dupTwo">2 (HK$10)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div id="propertyChartBlock" class="panel-group">
+        <div class="chart-head">
+          <h2 class="chart-title" data-text="chartTitle">Scale 2 Stamp Duty Curve (HK$1M–HK$15M)</h2>
+          <div class="legend" dir="ltr">
+            <span class="leg-item"><i class="swatch swatch-duty"></i><span data-text="chartLegendDuty">Duty</span></span>
+            <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegend4M">HK$4M ($100 cap)</span></span>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="dutySvg" viewBox="0 0 640 216" role="img" aria-label="Scale 2 stamp duty curve"></svg>
+        </div>
+        <div class="breakdown-grid">
+          <div class="bd-cell">
+            <span data-text="bdPropPrice">Consideration</span>
+            <strong id="bdPropPrice" class="num" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdPropBand">Tax bracket</span>
+            <strong id="bdPropBand" class="num">—</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdPropEff">Effective rate</span>
+            <strong id="bdPropEff" class="num accent-text" dir="ltr">0%</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdPropNote">Band insight</span>
+            <strong id="bdPropNote" class="num">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="leaseTierBlock" class="panel-group" hidden>
+        <span class="label" data-text="leaseTierBarTitle">IRD Lease Duty Tiers (excl. deposit · stamp within 30 days)</span>
+        <div class="tier-bars">
+          <div class="tier-chip" data-tier="le1yr" data-text="leaseTier1">≤ 1 yr / Uncertain: 0.25%</div>
+          <div class="tier-chip" data-tier="1to3yr" data-text="leaseTier2">&gt; 1 to 3 yrs: 0.50%</div>
+          <div class="tier-chip" data-tier="gt3yr" data-text="leaseTier3">&gt; 3 yrs: 1.00%</div>
+        </div>
+        <div class="breakdown-grid">
+          <div class="bd-cell">
+            <span data-text="bdLeaseTotalRent">Total rent payable</span>
+            <strong id="bdLeaseTotalRent" class="num" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdLeaseBase">Rounded base ($100)</span>
+            <strong id="bdLeaseBase" class="num" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLeaseDutyLabel" data-text="bdLeaseDuty">Base duty</span>
+            <strong id="bdLeaseDuty" class="num accent-text" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdLeaseSplit">50/50 split each</span>
+            <strong id="bdLeaseSplit" class="num" dir="ltr">HK$0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="shareResult">Share / Copy</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; IRD Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="budgetHeading">Scale 2 Budget Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-budget="2025" data-text="budget2025">2025–26 Budget Scale 2</button>
+        <button type="button" class="rule-btn" data-budget="2026" data-text="budget2026">2026–27 Budget Residential</button>
+      </div>
+      <p data-text="budgetNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region, Constants &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-stamp-duty&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Hong Kong-specific app: UI supports Traditional Chinese (zh-TW) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "HK Property & Lease Stamp",
+    "regionBadge": "HK Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & IRD Rules",
+    "close": "Close",
+    "modeProperty": "Property (Scale 2)",
+    "modeLease": "Tenancy / Lease",
+    "propHeroLabel": "Ad Valorem Stamp Duty (Scale 2)",
+    "leaseHeroLabel": "Lease Stamp Duty (incl. duplicates)",
+    "pillBand100": "HK$100 Flat Tier (≤ $4M)",
+    "pillMarginal": "Marginal Relief Band",
+    "pillStandard": "Scale 2 Flat Rate",
+    "pillLease025": "0.25% Rate",
+    "pillLease050": "0.50% Rate",
+    "pillLease100": "1.00% Rate",
+    "propSubMeta": "Effective rate {rate}% · Price {price}",
+    "leaseSubMeta": "50/50 split: {half} each · Base {base}",
+    "propPriceLabel": "Property price / value (HKD)",
+    "propQuickLabel": "Common HK prices",
+    "propHeadroom4M": "HK$100 tier headroom: {rem} left up to HK$4.00M",
+    "propOver4MAlert": "Just above HK$4.00M cliff: +{extra} duty vs HK$100 flat tier",
+    "propMarginalNote": "Marginal relief saves {save} vs {flat}% flat rate",
+    "propBandNote": "Scale 2 flat bracket ({flat}%)",
+    "chartTitle": "Scale 2 Stamp Duty Curve (HK$1M–HK$15M)",
+    "chartLegendDuty": "Duty",
+    "chartLegend4M": "HK$4M ($100 cap)",
+    "bdPropPrice": "Consideration",
+    "bdPropBand": "Tax bracket",
+    "bdPropEff": "Effective rate",
+    "bdPropNote": "Band insight",
+    "bandLabel100": "Flat HK$100",
+    "bandLabelMarginal": "HK${base} + {rate}% excess",
+    "bandLabelFlat": "Flat {rate}%",
+    "insightUnder4M": "{rem} below $4M",
+    "insightCliff4M": "+{extra} vs $100",
+    "insightSaving": "Saves {save}",
+    "insightTop": "Max standard tier",
+    "rentLabel": "Monthly rent (HKD)",
+    "rentQuickLabel": "Quick rent",
+    "termLabel": "Lease term",
+    "term1yr": "≤ 1 yr (0.25%)",
+    "term2yr": "2 yrs (0.5%)",
+    "term3yr": "3 yrs (0.5%)",
+    "term4yr": "> 3 yrs (1.0%)",
+    "termUncertain": "Uncertain (0.25%)",
+    "monthsLabel": "Exact term (months)",
+    "rentFreeLabel": "Rent-free (months)",
+    "dupLabel": "Duplicates (HK$5 each)",
+    "dupNone": "0",
+    "dupOne": "1 (HK$5)",
+    "dupTwo": "2 (HK$10)",
+    "bdLeaseTotalRent": "Total rent payable",
+    "bdLeaseBase": "Rounded base ($100)",
+    "bdLeaseDuty": "Base duty ({rate}%)",
+    "bdLeaseSplit": "50/50 split each",
+    "leaseTierBarTitle": "IRD Lease Duty Tiers (excl. deposit · stamp within 30 days)",
+    "leaseTier1": "≤ 1 yr / Uncertain: 0.25%",
+    "leaseTier2": "> 1 to 3 yrs: 0.50%",
+    "leaseTier3": "> 3 yrs: 1.00%",
+    "shareResult": "Share / Copy",
+    "reset": "Reset",
+    "shareCopied": "Calculation summary copied.",
+    "shareFailed": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (HK IRD 2025–2026 official rates). Not formal legal, tax, or financial advice.",
+    "budgetHeading": "Scale 2 Budget Basis",
+    "budget2025": "2025–26 Budget Scale 2 (HK$100 ≤ $4M, top 4.25%)",
+    "budget2026": "2026–27 Budget Residential (> HK$100M at 6.5%)",
+    "budgetNote": "Both schedules are identical up to HK$100M, including the HK$100 flat stamp duty tier up to HK$4M (effective 26 Feb 2025). The 2026–27 option adds the 6.5% ultra-luxury residential tier above HK$100M.",
+    "regionHeading": "Applicable Region, Constants & Disclaimer",
+    "regionNotice": "Strictly for Hong Kong property & tenancy stamp duty under the Stamp Duty Ordinance (Cap. 117, Inland Revenue Department 2025–2026 rates). Lease duty rounds rent base up to the nearest HK$100, rounds duty up to HK$1, excludes deposits, and adds HK$5 per duplicate/counterpart (must stamp within 30 days). Local estimate only — confirm final duty via GovHK e-Stamping or your solicitor.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "propShareTemplate": "HK Property Stamp Duty (Scale 2)\nPrice: {price}\nStamp Duty: {duty} (Effective {rate}%)\nBracket: {band}\n(Local reference only · HK IRD 2025–2026)",
+    "leaseShareTemplate": "HK Tenancy Agreement Stamp Duty\nRent: {rent}/mo · Term: {term} (Rent-free: {free} mo)\nBase Duty: {baseDuty} ({rate}%) + {dup} duplicate(s) = {duty}\n50/50 Split: {half} each\n(Local reference only · HK IRD 2025–2026)",
+    "termUncertainText": "Uncertain / Periodic",
+    "termMonthsText": "{m} months"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "香港買樓與租約印花稅",
+    "regionBadge": "香港專用",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "說明與稅率依據",
+    "close": "關閉",
+    "modeProperty": "買樓印花稅（第2標準）",
+    "modeLease": "租約印花稅（打釐印）",
+    "propHeroLabel": "從價印花稅（第2標準稅率）",
+    "leaseHeroLabel": "租約印花稅（含複本費）",
+    "pillBand100": "HK$100 稅階（400萬或以下）",
+    "pillMarginal": "邊際寬減稅階",
+    "pillStandard": "第2標準固定稅率",
+    "pillLease025": "0.25% 稅率",
+    "pillLease050": "0.50% 稅率",
+    "pillLease100": "1.00% 稅率",
+    "propSubMeta": "實際稅率 {rate}% · 樓價 {price}",
+    "leaseSubMeta": "業主租客各半：每人 {half} · 計稅基數 {base}",
+    "propPriceLabel": "物業樓價／估值（港元 HK$）",
+    "propQuickLabel": "常見樓價捷徑",
+    "propHeadroom4M": "距 400 萬 $100 印花稅上限尚餘：{rem}",
+    "propOver4MAlert": "剛超過 400 萬關口：較 $100 稅階多付 {extra}",
+    "propMarginalNote": "邊際寬減較直接乘 {flat}% 慳稅 {save}",
+    "propBandNote": "第2標準固定稅率級距（{flat}%）",
+    "chartTitle": "第2標準印花稅曲線（100萬–1,500萬港元）",
+    "chartLegendDuty": "應繳印花稅",
+    "chartLegend4M": "400萬（$100封頂）",
+    "bdPropPrice": "物業樓價",
+    "bdPropBand": "適用稅階",
+    "bdPropEff": "實際稅率",
+    "bdPropNote": "稅階提示",
+    "bandLabel100": "劃一 HK$100",
+    "bandLabelMarginal": "HK${base} + 超出 {rate}%",
+    "bandLabelFlat": "劃一 {rate}%",
+    "insightUnder4M": "距400萬餘 {rem}",
+    "insightCliff4M": "較$100多 {extra}",
+    "insightSaving": "寬減慳 {save}",
+    "insightTop": "最高標準稅階",
+    "rentLabel": "每月租金（港元 HK$）",
+    "rentQuickLabel": "常見月租",
+    "termLabel": "租期選擇",
+    "term1yr": "≤ 1年 (0.25%)",
+    "term2yr": "2年死約/生約 (0.5%)",
+    "term3yr": "3年 (0.5%)",
+    "term4yr": "> 3年 (1.0%)",
+    "termUncertain": "無固定租期 (0.25%)",
+    "monthsLabel": "實際租期（月數）",
+    "rentFreeLabel": "免租期（月）",
+    "dupLabel": "複本／對應本（每份$5）",
+    "dupNone": "0 份",
+    "dupOne": "1 份 ($5)",
+    "dupTwo": "2 份 ($10)",
+    "bdLeaseTotalRent": "租期總租金",
+    "bdLeaseBase": "進位基數（百元）",
+    "bdLeaseDuty": "基本稅款（{rate}%）",
+    "bdLeaseSplit": "業主租客各半",
+    "leaseTierBarTitle": "稅務局租約釐印費率（按金不計稅 · 須於簽署後 30 日內加蓋印花）",
+    "leaseTier1": "≤ 1年／無固定：0.25%",
+    "leaseTier2": "1年以上至3年：0.50%",
+    "leaseTier3": "超過3年：1.00%",
+    "shareResult": "分享／複製結果",
+    "reset": "重設",
+    "shareCopied": "已複製試算結果。",
+    "shareFailed": "複製失敗，請長按選取畫面數字複製。",
+    "resetDone": "已重設為預設值。",
+    "undo": "復原",
+    "disclaimerShort": "僅供本機試算參考，非正式法律／稅務／財務意見（依據香港稅務局 2025–2026 年度官方印花稅率）。",
+    "budgetHeading": "第2標準稅率年度基準",
+    "budget2025": "2025–26 財政預算案（400萬或以下$100，最高4.25%）",
+    "budget2026": "2026–27 財政預算案住宅（逾1億元6.5%稅階）",
+    "budgetNote": "兩個年度基準於 1 億港元或以下完全相同，均包含 2025 年 2 月 26 日起實施的 400 萬港元或以下 HK$100 印花稅階；2026–27 選項另納入逾 1 億港元豪宅 6.5% 稅階。",
+    "regionHeading": "適用地區、常數來源與免責聲明",
+    "regionNotice": "本工具僅適用於香港特別行政區（HK）不動產買賣與租約印花稅試算，常數依香港《印花稅條例》（第 117 章）及香港稅務局（IRD）2025–2026 年度官方標準稅率編寫。租約租金基數不足 100 元作 100 元計，稅款不足 1 元作 1 元計，按金不計入租金，每份複本加收 HK$5，並須於簽立後 30 日內打釐印。本工具僅供本機試算參考，非正式法律、稅務或財務意見，正式金額請以香港政府一站通電子印花服務或律師樓核定為準。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "feedback": "回報問題／建議／敲碗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "propShareTemplate": "香港買樓印花稅試算（第2標準）\n樓價：{price}\n應繳印花稅：{duty}（實際稅率 {rate}%）\n適用稅階：{band}\n（僅供本機參考 · 香港稅務局 2025–2026 稅率）",
+    "leaseShareTemplate": "香港租約印花稅（釐印費）試算\n月租：{rent} · 租期：{term}（免租期：{free} 個月）\n基本稅款：{baseDuty}（{rate}%）＋ 複本 {dup} 份 = 合計 {duty}\n業主租客各半：每人 {half}\n（僅供本機參考 · 香港稅務局 2025–2026 稅率）",
+    "termUncertainText": "無固定租期",
+    "termMonthsText": "{m} 個月"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const norm = String(tag).trim().toLowerCase().replaceAll('_', '-');
+  if (norm === 'en' || norm.startsWith('en-')) return 'en';
+  if (norm === 'zh-tw' || norm === 'zh-hk' || norm === 'zh-mo' || norm === 'zh-hant' || norm.startsWith('zh-hant-')) {
+    return 'zh-TW';
+  }
+  return undefined;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Hong Kong Stamp Duty Ordinance (Cap. 117) calculation engine.
+// Covers Ad Valorem Stamp Duty (Scale 2, 2025-2026 Budget HK$100 <= HK$4M & optional 2026-27 >HK$100M 6.5%)
+// and Lease / Tenancy Agreement Stamp Duty (0.25% / 0.5% / 1% + HK$5 per duplicate/counterpart).
+
+const PROPERTY_CHART_MIN = 1000000;
+const PROPERTY_CHART_MAX = 15000000;
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function clampInt(val, min, max, fallback) {
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const mode = input.mode === 'lease' ? 'lease' : 'property';
+  const budget = input.budget === '2026' ? '2026' : '2025';
+  const propertyPrice = Math.round(clampNumber(input.propertyPrice, 100000, 500000000, 4000000));
+  const monthlyRent = Math.round(clampNumber(input.monthlyRent, 500, 2000000, 18000));
+  const leaseTermType = input.leaseTermType === 'uncertain' ? 'uncertain' : 'fixed';
+  const leaseMonths = clampInt(input.leaseMonths, 1, 120, 24);
+  const maxFree = leaseTermType === 'fixed' ? Math.max(0, leaseMonths - 0.5) : 0;
+  const rentFreeMonths = Math.round(clampNumber(input.rentFreeMonths, 0, maxFree, 0) * 2) / 2;
+  const duplicates = clampInt(input.duplicates, 0, 5, 1);
+  return {
+    mode,
+    budget,
+    propertyPrice,
+    monthlyRent,
+    leaseTermType,
+    leaseMonths,
+    rentFreeMonths,
+    duplicates
+  };
+}
+
+// Compute Hong Kong Ad Valorem Stamp Duty (Scale 2).
+function computePropertyStampDuty(rawPrice, options = {}) {
+  const price = Math.max(0, Math.round(Number(rawPrice) || 0));
+  const budget = options.budget === '2026' ? '2026' : '2025';
+
+  if (price === 0) {
+    return {
+      price: 0,
+      duty: 0,
+      effectiveRatePct: 0,
+      bandKey: 'zero',
+      isMarginal: false,
+      flatRatePct: 0,
+      marginalRatePct: 0,
+      baseFloor: 0,
+      baseDuty: 0,
+      nextThreshold: 4000000,
+      nextFlatRatePct: 0,
+      marginalSaving: 0,
+      headroomTo4M: 4000000,
+      over4MExtraDuty: 0
+    };
+  }
+
+  let duty = 0;
+  let bandKey = 'band100';
+  let isMarginal = false;
+  let flatRate = 0;
+  let marginalRate = 0;
+  let baseFloor = 0;
+  let baseDuty = 0;
+  let nextThreshold = null;
+  let nextFlatRate = null;
+
+  if (price <= 4000000) {
+    duty = 100;
+    bandKey = 'band100';
+    nextThreshold = 4000000;
+  } else if (price <= 4323780) {
+    duty = Math.ceil(100 + 0.20 * (price - 4000000));
+    bandKey = 'marginal4m';
+    isMarginal = true;
+    marginalRate = 0.20;
+    baseFloor = 4000000;
+    baseDuty = 100;
+    nextThreshold = 4323780;
+    nextFlatRate = 0.015;
+  } else if (price <= 4500000) {
+    duty = Math.ceil(price * 0.015);
+    bandKey = 'band150';
+    flatRate = 0.015;
+    nextThreshold = 4500000;
+  } else if (price <= 4935480) {
+    duty = Math.ceil(67500 + 0.10 * (price - 4500000));
+    bandKey = 'marginal45m';
+    isMarginal = true;
+    marginalRate = 0.10;
+    baseFloor = 4500000;
+    baseDuty = 67500;
+    nextThreshold = 4935480;
+    nextFlatRate = 0.0225;
+  } else if (price <= 6000000) {
+    duty = Math.ceil(price * 0.0225);
+    bandKey = 'band225';
+    flatRate = 0.0225;
+    nextThreshold = 6000000;
+  } else if (price <= 6642860) {
+    duty = Math.ceil(135000 + 0.10 * (price - 6000000));
+    bandKey = 'marginal6m';
+    isMarginal = true;
+    marginalRate = 0.10;
+    baseFloor = 6000000;
+    baseDuty = 135000;
+    nextThreshold = 6642860;
+    nextFlatRate = 0.03;
+  } else if (price <= 9000000) {
+    duty = Math.ceil(price * 0.03);
+    bandKey = 'band300';
+    flatRate = 0.03;
+    nextThreshold = 9000000;
+  } else if (price <= 10080000) {
+    duty = Math.ceil(270000 + 0.10 * (price - 9000000));
+    bandKey = 'marginal9m';
+    isMarginal = true;
+    marginalRate = 0.10;
+    baseFloor = 9000000;
+    baseDuty = 270000;
+    nextThreshold = 10080000;
+    nextFlatRate = 0.0375;
+  } else if (price <= 20000000) {
+    duty = Math.ceil(price * 0.0375);
+    bandKey = 'band375';
+    flatRate = 0.0375;
+    nextThreshold = 20000000;
+  } else if (price <= 21739120) {
+    duty = Math.ceil(750000 + 0.10 * (price - 20000000));
+    bandKey = 'marginal20m';
+    isMarginal = true;
+    marginalRate = 0.10;
+    baseFloor = 20000000;
+    baseDuty = 750000;
+    nextThreshold = 21739120;
+    nextFlatRate = 0.0425;
+  } else if (budget === '2025' || price <= 100000000) {
+    duty = Math.ceil(price * 0.0425);
+    bandKey = 'band425';
+    flatRate = 0.0425;
+    nextThreshold = budget === '2026' ? 100000000 : null;
+  } else if (price <= 109574470) {
+    duty = Math.ceil(4250000 + 0.30 * (price - 100000000));
+    bandKey = 'marginal100m';
+    isMarginal = true;
+    marginalRate = 0.30;
+    baseFloor = 100000000;
+    baseDuty = 4250000;
+    nextThreshold = 109574470;
+    nextFlatRate = 0.065;
+  } else {
+    duty = Math.ceil(price * 0.065);
+    bandKey = 'band650';
+    flatRate = 0.065;
+  }
+
+  const marginalSaving = isMarginal && nextFlatRate
+    ? Math.max(0, Math.ceil(price * nextFlatRate) - duty)
+    : 0;
+
+  return {
+    price,
+    duty,
+    effectiveRatePct: (duty / price) * 100,
+    bandKey,
+    isMarginal,
+    flatRatePct: flatRate * 100,
+    marginalRatePct: marginalRate * 100,
+    baseFloor,
+    baseDuty,
+    nextThreshold,
+    nextFlatRatePct: nextFlatRate ? nextFlatRate * 100 : 0,
+    marginalSaving,
+    headroomTo4M: Math.max(0, 4000000 - price),
+    over4MExtraDuty: price > 4000000 && price <= 4323780 ? duty - 100 : 0
+  };
+}
+
+// Generate exact stepped curve points for the SVG Scale 2 radar chart (HK$1M–HK$15M).
+function computePropertyCurve(options = {}) {
+  const budget = options.budget === '2026' ? '2026' : '2025';
+  const anchors = new Set([
+    1000000, 1500000, 2000000, 2500000, 3000000, 3500000,
+    4000000, 4323780, 4500000, 4935480, 5500000,
+    6000000, 6642860, 7500000, 8250000,
+    9000000, 10080000, 11000000, 12000000, 13000000, 14000000, 15000000
+  ]);
+  const sorted = [...anchors].sort((a, b) => a - b);
+  return sorted.map(price => computePropertyStampDuty(price, { budget }));
+}
+
+// Compute Hong Kong Tenancy Agreement (Lease) Stamp Duty.
+function computeLeaseStampDuty(input = {}) {
+  const cfg = normalizeConfig({ ...input, mode: 'lease' });
+  const payingMonths = cfg.leaseTermType === 'uncertain'
+    ? 12
+    : Math.max(0, cfg.leaseMonths - cfg.rentFreeMonths);
+  const totalRent = Math.round(cfg.monthlyRent * payingMonths);
+
+  let rate = 0.0025;
+  let tierKey = 'le1yr';
+  let rawBase = totalRent;
+
+  if (cfg.leaseTermType === 'uncertain') {
+    rate = 0.0025;
+    tierKey = 'uncertain';
+    rawBase = cfg.monthlyRent * 12;
+  } else if (cfg.leaseMonths <= 12) {
+    rate = 0.0025;
+    tierKey = 'le1yr';
+    rawBase = totalRent;
+  } else if (cfg.leaseMonths <= 36) {
+    rate = 0.005;
+    tierKey = '1to3yr';
+    rawBase = totalRent / (cfg.leaseMonths / 12);
+  } else {
+    rate = 0.01;
+    tierKey = 'gt3yr';
+    rawBase = totalRent / (cfg.leaseMonths / 12);
+  }
+
+  const roundedBase = rawBase > 0 ? Math.ceil(rawBase / 100) * 100 : 0;
+  const baseDuty = roundedBase > 0 ? Math.ceil(roundedBase * rate) : 0;
+  const duplicateDuty = roundedBase > 0 ? cfg.duplicates * 5 : 0;
+  const totalDuty = baseDuty + duplicateDuty;
+
+  return {
+    monthlyRent: cfg.monthlyRent,
+    leaseTermType: cfg.leaseTermType,
+    leaseMonths: cfg.leaseMonths,
+    rentFreeMonths: cfg.rentFreeMonths,
+    payingMonths,
+    duplicates: cfg.duplicates,
+    tierKey,
+    ratePct: rate * 100,
+    totalRent,
+    rawAnnualOrTermBase: Math.round(rawBase),
+    roundedBase,
+    baseDuty,
+    duplicateDuty,
+    totalDuty,
+    halfSplit: totalDuty / 2
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    PROPERTY_CHART_MIN,
+    PROPERTY_CHART_MAX,
+    normalizeConfig,
+    computePropertyStampDuty,
+    computePropertyCurve,
+    computeLeaseStampDuty
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'hk-stamp-duty.language';
+const stateKey = 'hk-stamp-duty.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  mode: 'property',
+  budget: '2025',
+  propertyPrice: 4000000,
+  monthlyRent: 18000,
+  leaseTermType: 'fixed',
+  leaseMonths: 24,
+  rentFreeMonths: 0,
+  duplicates: 1
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore private mode or storage quota failures cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatHKD(amount, allowHalf = false) {
+  const rounded = allowHalf ? Math.round(amount * 100) / 100 : Math.round(amount);
+  const hasCents = allowHalf && Math.abs(rounded % 1) > 0.001;
+  return 'HK$' + rounded.toLocaleString('en-US', {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0
+  });
+}
+
+function formatShortHKD(amount) {
+  if (amount >= 1000000) return 'HK$' + (amount / 1000000).toFixed(2).replace(/\.00$/, '') + 'M';
+  if (amount >= 1000) return 'HK$' + Math.round(amount / 1000) + 'k';
+  return formatHKD(amount);
+}
+
+function formatBandText(res, t) {
+  if (res.bandKey === 'band100') return t.bandLabel100;
+  if (res.isMarginal) {
+    return t.bandLabelMarginal
+      .replace('{base}', res.baseDuty.toLocaleString('en-US'))
+      .replace('{rate}', String(res.marginalRatePct));
+  }
+  return t.bandLabelFlat.replace('{rate}', res.flatRatePct.toFixed(2).replace(/\.00$/, ''));
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderPropertyChart(propRes) {
+  const svg = el('dutySvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 216;
+  const pad = { top: 24, right: 20, bottom: 28, left: 58 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const minP = PROPERTY_CHART_MIN;
+  const maxP = PROPERTY_CHART_MAX;
+  const maxD = 600000;
+
+  const xOf = p => pad.left + ((Math.min(maxP, Math.max(minP, p)) - minP) / (maxP - minP)) * plotW;
+  const yOf = d => pad.top + (1 - Math.min(maxD, Math.max(0, d)) / maxD) * plotH;
+
+  const nodes = [];
+
+  // Horizontal gridlines: 0, 150k, 300k, 450k, 600k
+  for (let val = 0; val <= maxD; val += 150000) {
+    const y = yOf(val);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#56635c', 'font-size': 11
+    }, val === 0 ? '$0' : '$' + (val / 1000) + 'k'));
+  }
+
+  // X-axis markers: 2M, 4M, 6M, 8M, 10M, 12M, 14M
+  for (let val = 2000000; val <= 14000000; val += 2000000) {
+    const x = xOf(val);
+    nodes.push(svgEl('text', {
+      x, y: H - 8, 'text-anchor': 'middle', fill: '#56635c', 'font-size': 11
+    }, (val / 1000000) + 'M'));
+  }
+
+  // HK$4M HK$100 cap highlight zone
+  const x4M = xOf(4000000);
+  nodes.push(svgEl('rect', {
+    x: pad.left, y: pad.top, width: Math.max(2, x4M - pad.left), height: plotH,
+    fill: '#1d5c4f', 'fill-opacity': 0.06
+  }));
+  nodes.push(svgEl('line', {
+    x1: x4M, y1: pad.top, x2: x4M, y2: H - pad.bottom,
+    stroke: '#9a5b13', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
+  }));
+  nodes.push(svgEl('text', {
+    x: x4M - 4, y: 15, 'text-anchor': 'end',
+    fill: '#9a5b13', 'font-size': 11, 'font-weight': 700
+  }, '$4M · $100'));
+
+  // Scale 2 stepped curve
+  const curve = computePropertyCurve({ budget: state.budget });
+  const pts = curve.map(pt => `${xOf(pt.price).toFixed(1)},${yOf(pt.duty).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#1d5c4f', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: pts
+  }));
+
+  // Active price marker (clamped to chart range when above $15M)
+  const clampedP = Math.min(maxP, Math.max(minP, propRes.price));
+  const clampedD = Math.min(maxD, propRes.duty);
+  const mx = xOf(clampedP);
+  const my = yOf(clampedD);
+  nodes.push(svgEl('line', {
+    x1: mx, y1: pad.top, x2: mx, y2: H - pad.bottom,
+    stroke: '#1f2924', 'stroke-width': 1, 'stroke-opacity': 0.35
+  }));
+  nodes.push(svgEl('circle', {
+    cx: mx, cy: my, r: 5.5,
+    fill: '#fffef9', stroke: '#1d5c4f', 'stroke-width': 2.5
+  }));
+
+  svg.replaceChildren(...nodes);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'hk-stamp-duty', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  state = normalizeConfig(state);
+
+  // Mode tabs & panels visibility
+  const isProp = state.mode === 'property';
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-selected', String(btn.dataset.mode === state.mode));
+  }
+  el('propertyPanel').hidden = !isProp;
+  el('propertyChartBlock').hidden = !isProp;
+  el('leasePanel').hidden = isProp;
+  el('leaseTierBlock').hidden = isProp;
+
+  for (const btn of document.querySelectorAll('[data-budget]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.budget === state.budget));
+  }
+
+  const pill = el('statusPill');
+
+  if (isProp) {
+    const res = computePropertyStampDuty(state.propertyPrice, { budget: state.budget });
+    el('heroLabel').textContent = t.propHeroLabel;
+    el('dutyTotal').textContent = formatHKD(res.duty);
+    el('subMeta').textContent = t.propSubMeta
+      .replace('{rate}', res.effectiveRatePct.toFixed(2))
+      .replace('{price}', formatHKD(res.price));
+
+    if (res.bandKey === 'band100') {
+      pill.dataset.tone = 'ok';
+      pill.textContent = t.pillBand100;
+      el('insightText').textContent = t.propHeadroom4M.replace('{rem}', formatHKD(res.headroomTo4M));
+    } else if (res.bandKey === 'marginal4m') {
+      pill.dataset.tone = 'warn';
+      pill.textContent = t.pillMarginal;
+      el('insightText').textContent = t.propOver4MAlert.replace('{extra}', formatHKD(res.over4MExtraDuty));
+    } else if (res.isMarginal) {
+      pill.dataset.tone = 'warn';
+      pill.textContent = t.pillMarginal;
+      el('insightText').textContent = t.propMarginalNote
+        .replace('{save}', formatHKD(res.marginalSaving))
+        .replace('{flat}', res.nextFlatRatePct.toFixed(2).replace(/\.00$/, ''));
+    } else {
+      pill.dataset.tone = 'ok';
+      pill.textContent = t.pillStandard;
+      el('insightText').textContent = t.propBandNote
+        .replace('{flat}', res.flatRatePct.toFixed(2).replace(/\.00$/, ''));
+    }
+
+    const priceInput = el('priceInput');
+    if (document.activeElement !== priceInput) priceInput.value = String(state.propertyPrice);
+    el('priceRange').value = String(Math.min(15000000, Math.max(1000000, state.propertyPrice)));
+
+    for (const btn of document.querySelectorAll('[data-price]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.price) === state.propertyPrice));
+    }
+
+    el('bdPropPrice').textContent = formatShortHKD(res.price);
+    el('bdPropBand').textContent = formatBandText(res, t);
+    el('bdPropEff').textContent = res.effectiveRatePct.toFixed(2) + '%';
+    if (res.bandKey === 'band100') {
+      el('bdPropNote').textContent = t.insightUnder4M.replace('{rem}', formatShortHKD(res.headroomTo4M));
+    } else if (res.bandKey === 'marginal4m') {
+      el('bdPropNote').textContent = t.insightCliff4M.replace('{extra}', formatHKD(res.over4MExtraDuty));
+    } else if (res.isMarginal) {
+      el('bdPropNote').textContent = t.insightSaving.replace('{save}', formatHKD(res.marginalSaving));
+    } else {
+      el('bdPropNote').textContent = res.bandKey === 'band425' || res.bandKey === 'band650'
+        ? t.insightTop
+        : formatBandText(res, t);
+    }
+
+    renderPropertyChart(res);
+  } else {
+    const res = computeLeaseStampDuty(state);
+    el('heroLabel').textContent = t.leaseHeroLabel;
+    el('dutyTotal').textContent = formatHKD(res.totalDuty);
+    el('subMeta').textContent = t.leaseSubMeta
+      .replace('{half}', formatHKD(res.halfSplit, true))
+      .replace('{base}', formatHKD(res.roundedBase));
+
+    pill.dataset.tone = 'ok';
+    pill.textContent = res.ratePct === 0.25 ? t.pillLease025
+      : res.ratePct === 0.5 ? t.pillLease050
+      : t.pillLease100;
+    el('insightText').textContent = t.leaseTierBarTitle;
+
+    const rentInput = el('rentInput');
+    if (document.activeElement !== rentInput) rentInput.value = String(state.monthlyRent);
+    const monthsInput = el('monthsInput');
+    monthsInput.disabled = state.leaseTermType === 'uncertain';
+    if (document.activeElement !== monthsInput) monthsInput.value = String(state.leaseMonths);
+    const rentFreeInput = el('rentFreeInput');
+    rentFreeInput.disabled = state.leaseTermType === 'uncertain';
+    if (document.activeElement !== rentFreeInput) rentFreeInput.value = String(state.rentFreeMonths);
+
+    for (const btn of document.querySelectorAll('[data-rent]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.rent) === state.monthlyRent));
+    }
+    for (const btn of document.querySelectorAll('[data-term]')) {
+      const val = btn.dataset.term;
+      const active = val === 'uncertain'
+        ? state.leaseTermType === 'uncertain'
+        : state.leaseTermType === 'fixed' && Number(val) === state.leaseMonths;
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    for (const btn of document.querySelectorAll('[data-dup]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.dup) === state.duplicates));
+    }
+    for (const chip of document.querySelectorAll('[data-tier]')) {
+      const tier = chip.dataset.tier;
+      const isMatch = tier === res.tierKey || (tier === 'le1yr' && res.tierKey === 'uncertain');
+      chip.dataset.active = String(isMatch);
+    }
+
+    el('bdLeaseTotalRent').textContent = formatHKD(res.totalRent);
+    el('bdLeaseBase').textContent = formatHKD(res.roundedBase);
+    el('bdLeaseDutyLabel').textContent = t.bdLeaseDuty.replace('{rate}', res.ratePct.toFixed(2).replace(/\.00$/, ''));
+    el('bdLeaseDuty').textContent = formatHKD(res.baseDuty);
+    el('bdLeaseSplit').textContent = formatHKD(res.halfSplit, true);
+  }
+}
+
+// Event bindings
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+for (const btn of document.querySelectorAll('[data-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, mode: btn.dataset.mode });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-budget]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, budget: btn.dataset.budget });
+    saveState();
+    render();
+  };
+}
+
+function setPropertyPrice(val) {
+  state = normalizeConfig({ ...state, propertyPrice: val });
+  saveState();
+  render();
+}
+
+el('priceDown').onclick = () => setPropertyPrice(state.propertyPrice - 100000);
+el('priceUp').onclick = () => setPropertyPrice(state.propertyPrice + 100000);
+el('priceInput').oninput = () => {
+  const v = Number(el('priceInput').value);
+  if (Number.isFinite(v) && v >= 100000) setPropertyPrice(v);
+};
+el('priceInput').onblur = () => { el('priceInput').value = String(state.propertyPrice); };
+el('priceRange').oninput = () => setPropertyPrice(Number(el('priceRange').value));
+
+for (const btn of document.querySelectorAll('[data-price]')) {
+  btn.onclick = () => setPropertyPrice(Number(btn.dataset.price));
+}
+
+// Scrub SVG Scale 2 curve directly
+function scrubChart(clientX) {
+  const svg = el('dutySvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const t = Math.max(0, Math.min(1, (svgX - 58) / (640 - 58 - 20)));
+  const price = Math.round((PROPERTY_CHART_MIN + t * (PROPERTY_CHART_MAX - PROPERTY_CHART_MIN)) / 50000) * 50000;
+  setPropertyPrice(price);
+}
+el('dutySvg').addEventListener('pointerdown', e => scrubChart(e.clientX));
+
+function setMonthlyRent(val) {
+  state = normalizeConfig({ ...state, monthlyRent: val });
+  saveState();
+  render();
+}
+
+el('rentDown').onclick = () => setMonthlyRent(state.monthlyRent - 500);
+el('rentUp').onclick = () => setMonthlyRent(state.monthlyRent + 500);
+el('rentInput').oninput = () => {
+  const v = Number(el('rentInput').value);
+  if (Number.isFinite(v) && v >= 500) setMonthlyRent(v);
+};
+el('rentInput').onblur = () => { el('rentInput').value = String(state.monthlyRent); };
+
+for (const btn of document.querySelectorAll('[data-rent]')) {
+  btn.onclick = () => setMonthlyRent(Number(btn.dataset.rent));
+}
+
+for (const btn of document.querySelectorAll('[data-term]')) {
+  btn.onclick = () => {
+    const val = btn.dataset.term;
+    if (val === 'uncertain') {
+      state = normalizeConfig({ ...state, leaseTermType: 'uncertain' });
+    } else {
+      state = normalizeConfig({ ...state, leaseTermType: 'fixed', leaseMonths: Number(val) });
+    }
+    saveState();
+    render();
+  };
+}
+
+el('monthsInput').oninput = () => {
+  const v = Number(el('monthsInput').value);
+  if (Number.isFinite(v) && v >= 1) {
+    state = normalizeConfig({ ...state, leaseTermType: 'fixed', leaseMonths: v });
+    saveState();
+    render();
+  }
+};
+el('monthsInput').onblur = () => { el('monthsInput').value = String(state.leaseMonths); };
+
+el('rentFreeInput').oninput = () => {
+  const v = Number(el('rentFreeInput').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeConfig({ ...state, rentFreeMonths: v });
+    saveState();
+    render();
+  }
+};
+el('rentFreeInput').onblur = () => { el('rentFreeInput').value = String(state.rentFreeMonths); };
+
+for (const btn of document.querySelectorAll('[data-dup]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, duplicates: Number(btn.dataset.dup) });
+    saveState();
+    render();
+  };
+}
+
+function buildShareSummary() {
+  const t = messages[currentLang()];
+  if (state.mode === 'property') {
+    const res = computePropertyStampDuty(state.propertyPrice, { budget: state.budget });
+    return t.propShareTemplate
+      .replace('{price}', formatHKD(res.price))
+      .replace('{duty}', formatHKD(res.duty))
+      .replace('{rate}', res.effectiveRatePct.toFixed(2))
+      .replace('{band}', formatBandText(res, t));
+  }
+  const res = computeLeaseStampDuty(state);
+  const termText = res.leaseTermType === 'uncertain'
+    ? t.termUncertainText
+    : t.termMonthsText.replace('{m}', String(res.leaseMonths));
+  return t.leaseShareTemplate
+    .replace('{rent}', formatHKD(res.monthlyRent))
+    .replace('{term}', termText)
+    .replace('{free}', String(res.rentFreeMonths))
+    .replace('{baseDuty}', formatHKD(res.baseDuty))
+    .replace('{rate}', res.ratePct.toFixed(2).replace(/\.00$/, ''))
+    .replace('{dup}', String(res.duplicates))
+    .replace('{duty}', formatHKD(res.totalDuty))
+    .replace('{half}', formatHKD(res.halfSplit, true));
+}
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const text = buildShareSummary();
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.appTitle, text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.shareCopied);
+      return;
+    }
+  } catch {}
+  showToast(t.shareFailed);
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig({ ...DEFAULT_STATE, mode: state.mode });
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global '?' shortcut opens Help when focus is outside form inputs
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

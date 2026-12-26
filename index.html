@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="HK Property &amp; Lease Stamp — calculate Hong Kong Ad Valorem Stamp Duty (Scale 2 incl. HK$100 up to HK$4M) and Tenancy Agreement Stamp Duty (0.25% / 0.5% / 1%) offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HK Property &amp; Lease Stamp">
+  <meta property="og:description" content="Calculate Hong Kong Property Scale 2 (HK$100 up to HK$4M) and Lease Stamp Duty offline.">
+  <title>HK Property &amp; Lease Stamp</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">HK Property &amp; Lease Stamp</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Stamp duty type">
+      <button type="button" class="mode-tab" role="tab" data-mode="property" data-text="modeProperty" aria-selected="true">Property (Scale 2)</button>
+      <button type="button" class="mode-tab" role="tab" data-mode="lease" data-text="modeLease" aria-selected="false">Tenancy / Lease</button>
+    </nav>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="propHeroLabel">Ad Valorem Stamp Duty (Scale 2)</span>
+        <span id="statusPill" class="status-pill" data-tone="ok">HK$100 Flat Tier</span>
+      </div>
+      <div class="hero-metric">
+        <output id="dutyTotal" dir="ltr">HK$100</output>
+        <span id="subMeta" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="insightText" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div id="propertyPanel" class="panel-group">
+        <div class="field">
+          <label for="priceInput" class="label" data-text="propPriceLabel">Property price / value (HKD)</label>
+          <div class="stepper">
+            <button id="priceDown" type="button" aria-label="−HK$100k">−100k</button>
+            <input id="priceInput" type="number" inputmode="numeric" min="100000" max="500000000" step="50000" value="4000000">
+            <button id="priceUp" type="button" aria-label="+HK$100k">+100k</button>
+          </div>
+          <input id="priceRange" type="range" min="1000000" max="15000000" step="50000" value="4000000" aria-label="Property price slider">
+        </div>
+        <div class="field">
+          <span class="label" data-text="propQuickLabel">Common HK prices</span>
+          <div class="preset-row" dir="ltr">
+            <button type="button" class="pill-btn" data-price="4000000">HK$4M</button>
+            <button type="button" class="pill-btn" data-price="6000000">HK$6M</button>
+            <button type="button" class="pill-btn" data-price="8000000">HK$8M</button>
+            <button type="button" class="pill-btn" data-price="12000000">HK$12M</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="leasePanel" class="panel-group" hidden>
+        <div class="field">
+          <label for="rentInput" class="label" data-text="rentLabel">Monthly rent (HKD)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="−HK$500">−500</button>
+            <input id="rentInput" type="number" inputmode="numeric" min="500" max="2000000" step="500" value="18000">
+            <button id="rentUp" type="button" aria-label="+HK$500">+500</button>
+          </div>
+          <div class="preset-row" dir="ltr">
+            <button type="button" class="pill-btn" data-rent="12000">$12k</button>
+            <button type="button" class="pill-btn" data-rent="18000">$18k</button>
+            <button type="button" class="pill-btn" data-rent="25000">$25k</button>
+            <button type="button" class="pill-btn" data-rent="40000">$40k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="termLabel">Lease term</span>
+          <div class="term-grid">
+            <button type="button" class="seg-btn" data-term="12" data-text="term1yr">≤ 1 yr (0.25%)</button>
+            <button type="button" class="seg-btn" data-term="24" data-text="term2yr">2 yrs (0.5%)</button>
+            <button type="button" class="seg-btn" data-term="36" data-text="term3yr">3 yrs (0.5%)</button>
+            <button type="button" class="seg-btn" data-term="48" data-text="term4yr">&gt; 3 yrs (1.0%)</button>
+            <button type="button" class="seg-btn" data-term="uncertain" data-text="termUncertain">Uncertain (0.25%)</button>
+          </div>
+        </div>
+
+        <div class="lease-fine-grid">
+          <div class="field">
+            <label for="monthsInput" class="label" data-text="monthsLabel">Exact term (months)</label>
+            <input id="monthsInput" type="number" inputmode="numeric" min="1" max="120" step="1" value="24">
+          </div>
+          <div class="field">
+            <label for="rentFreeInput" class="label" data-text="rentFreeLabel">Rent-free (months)</label>
+            <input id="rentFreeInput" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="0">
+          </div>
+          <div class="field dup-field">
+            <span class="label" data-text="dupLabel">Duplicates (HK$5 each)</span>
+            <div class="dup-row">
+              <button type="button" class="pill-sm" data-dup="0" data-text="dupNone">0</button>
+              <button type="button" class="pill-sm" data-dup="1" data-text="dupOne">1 (HK$5)</button>
+              <button type="button" class="pill-sm" data-dup="2" data-text="dupTwo">2 (HK$10)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div id="propertyChartBlock" class="panel-group">
+        <div class="chart-head">
+          <h2 class="chart-title" data-text="chartTitle">Scale 2 Stamp Duty Curve (HK$1M–HK$15M)</h2>
+          <div class="legend" dir="ltr">
+            <span class="leg-item"><i class="swatch swatch-duty"></i><span data-text="chartLegendDuty">Duty</span></span>
+            <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegend4M">HK$4M ($100 cap)</span></span>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="dutySvg" viewBox="0 0 640 216" role="img" aria-label="Scale 2 stamp duty curve"></svg>
+        </div>
+        <div class="breakdown-grid">
+          <div class="bd-cell">
+            <span data-text="bdPropPrice">Consideration</span>
+            <strong id="bdPropPrice" class="num" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdPropBand">Tax bracket</span>
+            <strong id="bdPropBand" class="num">—</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdPropEff">Effective rate</span>
+            <strong id="bdPropEff" class="num accent-text" dir="ltr">0%</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdPropNote">Band insight</span>
+            <strong id="bdPropNote" class="num">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="leaseTierBlock" class="panel-group" hidden>
+        <span class="label" data-text="leaseTierBarTitle">IRD Lease Duty Tiers (excl. deposit · stamp within 30 days)</span>
+        <div class="tier-bars">
+          <div class="tier-chip" data-tier="le1yr" data-text="leaseTier1">≤ 1 yr / Uncertain: 0.25%</div>
+          <div class="tier-chip" data-tier="1to3yr" data-text="leaseTier2">&gt; 1 to 3 yrs: 0.50%</div>
+          <div class="tier-chip" data-tier="gt3yr" data-text="leaseTier3">&gt; 3 yrs: 1.00%</div>
+        </div>
+        <div class="breakdown-grid">
+          <div class="bd-cell">
+            <span data-text="bdLeaseTotalRent">Total rent payable</span>
+            <strong id="bdLeaseTotalRent" class="num" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdLeaseBase">Rounded base ($100)</span>
+            <strong id="bdLeaseBase" class="num" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLeaseDutyLabel" data-text="bdLeaseDuty">Base duty</span>
+            <strong id="bdLeaseDuty" class="num accent-text" dir="ltr">HK$0</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdLeaseSplit">50/50 split each</span>
+            <strong id="bdLeaseSplit" class="num" dir="ltr">HK$0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="shareResult">Share / Copy</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; IRD Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="budgetHeading">Scale 2 Budget Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-budget="2025" data-text="budget2025">2025–26 Budget Scale 2</button>
+        <button type="button" class="rule-btn" data-budget="2026" data-text="budget2026">2026–27 Budget Residential</button>
+      </div>
+      <p data-text="budgetNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region, Constants &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="hk-stamp-duty.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-stamp-duty&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
