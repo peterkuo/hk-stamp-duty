@@ -586,6 +586,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   opacity: 0;
   transition: opacity .18s ease;
 }
+#toast:not(.show):not(:popover-open) { display: none; }
 #toast:popover-open, #toast.show { opacity: 1 }
 #toast.has-action { pointer-events: auto }
 #undoBtn[hidden] { display: none }
@@ -768,7 +769,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
             <strong id="bdLeaseBase" class="num" dir="ltr">HK$0</strong>
           </div>
           <div class="bd-cell">
-            <span id="bdLeaseDutyLabel" data-text="bdLeaseDuty">Base duty</span>
+            <span id="bdLeaseDutyLabel">Base duty</span>
             <strong id="bdLeaseDuty" class="num accent-text" dir="ltr">HK$0</strong>
           </div>
           <div class="bd-cell">
@@ -846,7 +847,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';

@@ -54,3 +54,7 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs hk-stamp-duty
 - **正式網址**：https://peterkuo.github.io/hk-stamp-duty/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs hk-stamp-duty --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 3 CSS 回補（v002，2026-12-27）
+- 補齊 `#toast:not(.show):not(:popover-open) { display: none; }`（R154），並移除 `#bdLeaseDutyLabel` 上的靜態 `data-text="bdLeaseDuty"` 以避免買樓模式下殘留 `{rate}` 佔位符（`app.js` 租約模式仍動態替換）；升版 `v001 -> v002` 並重建 `offline.html`。
+- 驗證：`node --test tools/verify.mjs`、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。
