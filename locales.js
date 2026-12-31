@@ -146,7 +146,8 @@ const messages = {
     "propShareTemplate": "HK Property Stamp Duty (Scale 2 · {schedule})\nPrice: {price}\nStamp Duty: {duty} (Effective {rate}%)\nBracket: {band}\n(Local reference only · HK IRD Cap. 117)",
     "leaseShareTemplate": "HK Tenancy Agreement Stamp Duty\nRent: {rent}/mo · Term: {term} (Rent-free: {free} mo)\nBase Duty: {baseDuty} ({rate}%) + {dup} duplicate(s) ({dupFee}) = {duty}\n50/50 Split: {half} each\n(Local reference only · HK IRD Cap. 117)",
     "termUncertainText": "Uncertain / Periodic",
-    "termMonthsText": "{m} months"
+    "termMonthsText": "{m} months",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -291,7 +292,8 @@ const messages = {
     "propShareTemplate": "香港買樓印花稅試算（第2標準 · {schedule}）\n樓價：{price}\n應繳印花稅：{duty}（實際稅率 {rate}%）\n適用稅階：{band}\n（僅供本機參考 · 香港稅務局 第117章）",
     "leaseShareTemplate": "香港租約印花稅（釐印費）試算\n月租：{rent} · 租期：{term}（免租期：{free} 個月）\n基本稅款：{baseDuty}（{rate}%）＋ 複本 {dup} 份（{dupFee}）= 合計 {duty}\n業主租客各半：每人 {half}\n（僅供本機參考 · 香港稅務局 第117章）",
     "termUncertainText": "無固定租期",
-    "termMonthsText": "{m} 個月"
+    "termMonthsText": "{m} 個月",
+    "shareApp": "分享這個 App"
   }
 };
 
