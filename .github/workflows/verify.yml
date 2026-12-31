@@ -16,6 +16,11 @@ jobs:
           node-version: 24
       - name: Static & offline verification
         run: node --test tools/verify.mjs
+      - name: Calculator-kit regression, migration & mutation tests
+        run: |
+          if [ -f tools/regression.test.mjs ]; then
+            node --test tools/regression.test.mjs
+          fi
       - name: State-machine & invariant verification (when present)
         run: |
           if [ -f tools/state-test.mjs ]; then

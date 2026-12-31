@@ -1,0 +1,762 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "hk-stamp-duty",
+  "cases": [
+    {
+      "id": "HK-AVD-4M-FLAT-100",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "https://www.ird.gov.hk/eng/tax/sdu.htm"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "4000000"
+      },
+      "expected": {
+        "propertyDuty": "100",
+        "propertyBandKey": "band100",
+        "propertyHeadroomTo4M": "0",
+        "propertyOver4MExtraDuty": "0"
+      },
+      "derivation": [
+        "HK$4,000,000 <= HK$4,000,000 threshold under AVD Scale 2",
+        "Statutory flat duty = HK$100"
+      ]
+    },
+    {
+      "id": "HK-AVD-4M1-MARGINAL-101",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "https://www.gov.hk/en/residents/taxes/stamp/stamp_duty_rates.htm"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "4000001"
+      },
+      "expected": {
+        "propertyDuty": "101",
+        "propertyBandKey": "marginal4m",
+        "propertyIsMarginal": true,
+        "propertyOver4MExtraDuty": "1"
+      },
+      "derivation": [
+        "HK$4,000,001 is in HK$4,000,001–4,323,780 marginal relief band",
+        "100 + 20% * 1 = 100.2 -> round up to nearest HK$1 = HK$101"
+      ]
+    },
+    {
+      "id": "HK-AVD-4100K-MARGINAL-20100",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "4100000"
+      },
+      "expected": {
+        "propertyDuty": "20100",
+        "propertyBandKey": "marginal4m",
+        "propertyOver4MExtraDuty": "20000"
+      },
+      "derivation": [
+        "HK$100 + 20% * (4,100,000 - 4,000,000) = 100 + 20,000 = HK$20,100"
+      ]
+    },
+    {
+      "id": "HK-AVD-4323780-CLIFF-64856",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "4323780"
+      },
+      "expected": {
+        "propertyDuty": "64856",
+        "propertyBandKey": "marginal4m"
+      },
+      "derivation": [
+        "HK$100 + 20% * 323,780 = 100 + 64,756 = HK$64,856"
+      ]
+    },
+    {
+      "id": "HK-AVD-4500K-FLAT-67500",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "4500000"
+      },
+      "expected": {
+        "propertyDuty": "67500",
+        "propertyBandKey": "band150"
+      },
+      "derivation": [
+        "4,500,000 * 1.50% = HK$67,500"
+      ]
+    },
+    {
+      "id": "HK-AVD-8000K-FLAT-240000",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "8000000"
+      },
+      "expected": {
+        "propertyDuty": "240000",
+        "propertyBandKey": "band300"
+      },
+      "derivation": [
+        "8,000,000 * 3.00% = HK$240,000"
+      ]
+    },
+    {
+      "id": "HK-AVD-25M-FLAT-1062500",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "25000000"
+      },
+      "expected": {
+        "propertyDuty": "1062500",
+        "propertyBandKey": "band425"
+      },
+      "derivation": [
+        "25,000,000 * 4.25% = HK$1,062,500"
+      ]
+    },
+    {
+      "id": "HK-AVD-80M-P2-001-EXACT-3400000",
+      "kind": "regression",
+      "origin": "historical-regression",
+      "ruleVersion": "hk-avd-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "CODEX-REVIEW.md#HK-STAMP-DUTY-P2-001"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "80000000"
+      },
+      "expected": {
+        "propertyDuty": "3400000",
+        "propertyBandKey": "band425"
+      },
+      "derivation": [
+        "80,000,000 * 425 / 10,000 = 34,000,000,000 / 10,000 = exact HK$3,400,000 (no float +1 error)"
+      ]
+    },
+    {
+      "id": "HK-AVD-120M-2025-RULESET",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2025",
+      "evaluationDate": "2026-02-25",
+      "sourceRefs": [
+        "https://www.ird.gov.hk/eng/tax/sdu.htm"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "120000000"
+      },
+      "expected": {
+        "scheduleId": "2025",
+        "propertyDuty": "5100000",
+        "propertyBandKey": "band425"
+      },
+      "derivation": [
+        "On 2026-02-25 (prior to 2026-27 Budget effective date 2026-02-26), 4.25% top rate applies",
+        "120,000,000 * 425 / 10,000 = HK$5,100,000"
+      ]
+    },
+    {
+      "id": "HK-AVD-120M-2026-RULESET",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-02-26",
+      "sourceRefs": [
+        "Stamp Duty (Amendment) Bill 2026 (enacted 2026-05-20, effective 2026-02-26)"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "120000000"
+      },
+      "expected": {
+        "scheduleId": "2026",
+        "propertyDuty": "7800000",
+        "propertyBandKey": "band650"
+      },
+      "derivation": [
+        "From 2026-02-26, residential consideration > HK$109,574,470 incurs 6.50%",
+        "120,000,000 * 650 / 10,000 = HK$7,800,000"
+      ]
+    },
+    {
+      "id": "HK-AVD-105M-2026-MARGINAL",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Stamp Duty (Amendment) Bill 2026",
+        "https://www.gov.hk/en/residents/taxes/stamp/stamp_duty_rates.htm"
+      ],
+      "input": {
+        "mode": "property",
+        "propertyPrice": "105000000"
+      },
+      "expected": {
+        "scheduleId": "2026",
+        "propertyDuty": "5750000",
+        "propertyBandKey": "marginal100m",
+        "propertyIsMarginal": true
+      },
+      "derivation": [
+        "HK$105,000,000 falls in HK$100,000,001–109,574,470 marginal relief tier",
+        "4,250,000 + 30% * (105,000,000 - 100,000,000) = 4,250,000 + 1,500,000 = HK$5,750,000"
+      ]
+    },
+    {
+      "id": "HK-LEASE-12M-15K-455",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "15000",
+        "leaseTermType": "fixed",
+        "leaseMonths": "12",
+        "rentFreeMonths": "0",
+        "duplicates": "1"
+      },
+      "expected": {
+        "leaseTierKey": "le1yr",
+        "leaseRateBps": "25",
+        "leaseRoundedBase": "180000",
+        "leaseBaseDuty": "450",
+        "leaseDuplicateDuty": "5",
+        "leaseTotalDuty": "455",
+        "activeDuty": "455"
+      },
+      "derivation": [
+        "12 months * HK$15,000 = HK$180,000 (already multiple of $100)",
+        "0.25% * 180,000 = HK$450 + HK$5 (1 duplicate) = HK$455"
+      ]
+    },
+    {
+      "id": "HK-LEASE-24M-RENTFREE-1155",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "20000",
+        "leaseTermType": "fixed",
+        "leaseMonths": "24",
+        "rentFreeMonths": "1",
+        "duplicates": "1"
+      },
+      "expected": {
+        "leaseTierKey": "1to3yr",
+        "leaseRateBps": "50",
+        "leaseTotalRent": "460000",
+        "leaseRoundedBase": "230000",
+        "leaseBaseDuty": "1150",
+        "leaseTotalDuty": "1155",
+        "leaseHalfSplitCents": "57750"
+      },
+      "derivation": [
+        "23 paying months * HK$20,000 = HK$460,000",
+        "Average yearly rent = 460,000 / 2 = HK$230,000",
+        "0.50% * 230,000 = HK$1,150 + HK$5 = HK$1,155; 50/50 = HK$577.50"
+      ]
+    },
+    {
+      "id": "HK-LEASE-12M-ROUND100-301",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "10001",
+        "leaseTermType": "fixed",
+        "leaseMonths": "12",
+        "rentFreeMonths": "0",
+        "duplicates": "0"
+      },
+      "expected": {
+        "leaseTotalRent": "120012",
+        "leaseRoundedBase": "120100",
+        "leaseBaseDuty": "301",
+        "leaseDuplicateDuty": "0",
+        "leaseTotalDuty": "301"
+      },
+      "derivation": [
+        "12 * 10,001 = 120,012 -> rounded up to nearest $100 = 120,100",
+        "120,100 * 0.25% = 300.25 -> rounded up to nearest $1 = HK$301"
+      ]
+    },
+    {
+      "id": "HK-LEASE-48M-2DUP-3610",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "30000",
+        "leaseTermType": "fixed",
+        "leaseMonths": "48",
+        "rentFreeMonths": "0",
+        "duplicates": "2"
+      },
+      "expected": {
+        "leaseTierKey": "gt3yr",
+        "leaseRateBps": "100",
+        "leaseRoundedBase": "360000",
+        "leaseBaseDuty": "3600",
+        "leaseDuplicateDuty": "10",
+        "leaseTotalDuty": "3610"
+      },
+      "derivation": [
+        ">3 yrs (48m) uses 1.00% of average yearly rent 360,000 = 3,600",
+        "2 duplicates * HK$5 = HK$10 -> total HK$3,610"
+      ]
+    },
+    {
+      "id": "HK-LEASE-UNCERTAIN-16K-485",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "16000",
+        "leaseTermType": "uncertain",
+        "leaseMonths": "48",
+        "rentFreeMonths": "3",
+        "duplicates": "1"
+      },
+      "expected": {
+        "leaseTierKey": "uncertain",
+        "leaseRateBps": "25",
+        "leasePayingTenths": "120",
+        "leaseRoundedBase": "192000",
+        "leaseBaseDuty": "480",
+        "leaseTotalDuty": "485"
+      },
+      "derivation": [
+        "Uncertain/periodic lease ignores fixed months & rent-free months; uses 12 * 16,000 = 192,000",
+        "0.25% * 192,000 = 480 + HK$5 = HK$485"
+      ]
+    },
+    {
+      "id": "HK-LEASE-55M-10K-FLOAT-1225",
+      "kind": "regression",
+      "origin": "historical-regression",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty",
+        "shadow-diff-11k"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "10000",
+        "leaseTermType": "fixed",
+        "leaseMonths": "55",
+        "rentFreeMonths": "0",
+        "duplicates": "5"
+      },
+      "expected": {
+        "leaseTotalRent": "550000",
+        "leaseRoundedBase": "120000",
+        "leaseBaseDuty": "1200",
+        "leaseDuplicateDuty": "25",
+        "leaseTotalDuty": "1225"
+      },
+      "derivation": [
+        "55 months * 10,000 = 550,000; exact annual base = 550,000 * 12 / 55 = 120,000 (legacy float produced 120,100)",
+        "1.00% * 120,000 = 1,200 + 5 * HK$5 = HK$1,225"
+      ]
+    },
+    {
+      "id": "HK-LEASE-13M-1293350-FLOAT-77616",
+      "kind": "regression",
+      "origin": "historical-regression",
+      "ruleVersion": "hk-avd-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Cap. 117 — Tenancy Agreement Stamp Duty",
+        "shadow-diff-11k"
+      ],
+      "input": {
+        "mode": "lease",
+        "monthlyRent": "1293350",
+        "leaseTermType": "fixed",
+        "leaseMonths": "13",
+        "rentFreeMonths": "0",
+        "duplicates": "3"
+      },
+      "expected": {
+        "leaseTotalRent": "16813550",
+        "leaseRoundedBase": "15520200",
+        "leaseBaseDuty": "77601",
+        "leaseDuplicateDuty": "15",
+        "leaseTotalDuty": "77616"
+      },
+      "derivation": [
+        "13 months * 1,293,350 = 16,813,550; exact annual base = 16,813,550 * 12 / 13 = 15,520,200 (legacy float produced 15,520,300)",
+        "0.50% * 15,520,200 = 77,601 + 3 * HK$5 = HK$77,616"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "HK-AVD-AMOUNT-001: Whole non-negative HKD up to 500,000,000 with full-width digits & commas",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "500000000",
+      "grouped": [
+        "4,000,000",
+        4000000
+      ],
+      "extra": [
+        [
+          "4000000.5",
+          null
+        ],
+        [
+          "4,00",
+          null
+        ],
+        [
+          "４００００００",
+          4000000
+        ],
+        [
+          "-100",
+          null
+        ],
+        [
+          "500000001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "propertyPriceField": {
+        "basis": "HK-AVD-FIELD-001: Invalid property price retracts duty and recovers cleanly",
+        "field": "propertyPrice",
+        "outputId": "propertyDuty",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4000000",
+          100
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "4000000.5",
+            null
+          ],
+          [
+            "4,00",
+            null
+          ],
+          [
+            "500000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "4,100,000",
+            20100
+          ]
+        ]
+      },
+      "monthlyRentField": {
+        "basis": "HK-LEASE-FIELD-001: Invalid monthly rent retracts lease duty and recovers cleanly",
+        "field": "monthlyRent",
+        "outputId": "leaseTotalDuty",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000"
+          },
+          1085
+        ],
+        "cases": [
+          [
+            {
+              "mode": "lease",
+              "monthlyRent": ""
+            },
+            null
+          ],
+          [
+            {
+              "mode": "lease",
+              "monthlyRent": "-500"
+            },
+            null
+          ],
+          [
+            {
+              "mode": "lease",
+              "monthlyRent": "18000.5"
+            },
+            null
+          ],
+          [
+            {
+              "mode": "lease",
+              "monthlyRent": "2000001"
+            },
+            null
+          ],
+          [
+            {
+              "mode": "lease",
+              "monthlyRent": "0"
+            },
+            0
+          ],
+          [
+            {
+              "mode": "lease",
+              "monthlyRent": "18,000"
+            },
+            1085
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "avd4mThreshold": {
+        "basis": "HK-AVD-BOUNDARY-4M: HK$100 flat tier ends at exact HK$4,000,000",
+        "field": "propertyPrice",
+        "outputId": "propertyDuty",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "3999999",
+          100
+        ],
+        "at": [
+          "4000000",
+          100
+        ],
+        "after": [
+          "4000001",
+          101
+        ]
+      },
+      "avd4323780Cliff": {
+        "basis": "HK-AVD-BOUNDARY-4323780: Marginal 20% transitions to 1.50% flat",
+        "field": "propertyPrice",
+        "outputId": "propertyDuty",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "4323779",
+          64856
+        ],
+        "at": [
+          "4323780",
+          64856
+        ],
+        "after": [
+          "4323781",
+          64857
+        ]
+      },
+      "avd80mP2001FloatTrap": {
+        "basis": "HK-STAMP-DUTY-P2-001: Exact integer 4.25% avoids float +1 HKD overcharge at 80M",
+        "field": "propertyPrice",
+        "outputId": "propertyDuty",
+        "evaluationDate": "2025-06-01",
+        "before": [
+          "79999999",
+          3400000
+        ],
+        "at": [
+          "80000000",
+          3400000
+        ],
+        "after": [
+          "80000001",
+          3400001
+        ]
+      },
+      "avdEffectiveDateSwitch": {
+        "basis": "HK-AVD-RULESET-SWITCH-2026-02-26: 2025-26 4.25% -> 2026-27 6.50% above HK$100M",
+        "field": "propertyPrice",
+        "outputId": "propertyDuty",
+        "before": [
+          {
+            "propertyPrice": "120000000",
+            "evaluationDate": "2026-02-25"
+          },
+          5100000
+        ],
+        "at": [
+          {
+            "propertyPrice": "120000000",
+            "evaluationDate": "2026-02-26"
+          },
+          7800000
+        ],
+        "after": [
+          {
+            "propertyPrice": "120000000",
+            "evaluationDate": "2026-06-01"
+          },
+          7800000
+        ]
+      },
+      "avd100mMarginalBoundary": {
+        "basis": "HK-AVD-BOUNDARY-100M-2026: 2026-27 4.25% -> 30% marginal relief above HK$100M",
+        "field": "propertyPrice",
+        "outputId": "propertyDuty",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "99999999",
+          4250000
+        ],
+        "at": [
+          "100000000",
+          4250000
+        ],
+        "after": [
+          "100000001",
+          4250001
+        ]
+      },
+      "leaseTerm36To37": {
+        "basis": "HK-LEASE-BOUNDARY-36M: >3 yrs jumps from 0.50% to 1.00%",
+        "field": "leaseMonths",
+        "outputId": "leaseTotalDuty",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000",
+            "leaseMonths": "35"
+          },
+          1085
+        ],
+        "at": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000",
+            "leaseMonths": "36"
+          },
+          1085
+        ],
+        "after": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000",
+            "leaseMonths": "37"
+          },
+          2165
+        ]
+      },
+      "leaseTerm12To13": {
+        "basis": "HK-LEASE-BOUNDARY-12M: >1 yr jumps from 0.25% to 0.50%",
+        "field": "leaseMonths",
+        "outputId": "leaseTotalDuty",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000",
+            "leaseMonths": "11"
+          },
+          500
+        ],
+        "at": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000",
+            "leaseMonths": "12"
+          },
+          545
+        ],
+        "after": [
+          {
+            "mode": "lease",
+            "monthlyRent": "18000",
+            "leaseMonths": "13"
+          },
+          1085
+        ]
+      }
+    }
+  }
+}

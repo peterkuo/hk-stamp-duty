@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "HK-AVD-AMOUNT-001: Whole non-negative HKD up to 500,000,000 with full-width digits & commas",
+      "regional": true
+    },
+    "propertyPriceField": {
+      "kind": "field",
+      "basis": "HK-AVD-FIELD-001: Invalid property price retracts duty and recovers cleanly",
+      "regional": true
+    },
+    "monthlyRentField": {
+      "kind": "field",
+      "basis": "HK-LEASE-FIELD-001: Invalid monthly rent retracts lease duty and recovers cleanly",
+      "regional": true
+    },
+    "avd4mThreshold": {
+      "kind": "boundary",
+      "basis": "HK-AVD-BOUNDARY-4M: HK$100 flat tier ends at exact HK$4,000,000",
+      "regional": true
+    },
+    "avd4323780Cliff": {
+      "kind": "boundary",
+      "basis": "HK-AVD-BOUNDARY-4323780: Marginal 20% transitions to 1.50% flat",
+      "regional": true
+    },
+    "avd80mP2001FloatTrap": {
+      "kind": "boundary",
+      "basis": "HK-STAMP-DUTY-P2-001: Exact integer 4.25% avoids float +1 HKD overcharge at 80M",
+      "regional": true
+    },
+    "avdEffectiveDateSwitch": {
+      "kind": "boundary",
+      "basis": "HK-AVD-RULESET-SWITCH-2026-02-26: 2025-26 4.25% -> 2026-27 6.50% above HK$100M",
+      "regional": true
+    },
+    "avd100mMarginalBoundary": {
+      "kind": "boundary",
+      "basis": "HK-AVD-BOUNDARY-100M-2026: 2026-27 4.25% -> 30% marginal relief above HK$100M",
+      "regional": true
+    },
+    "leaseTerm36To37": {
+      "kind": "boundary",
+      "basis": "HK-LEASE-BOUNDARY-36M: >3 yrs jumps from 0.50% to 1.00%",
+      "regional": true
+    },
+    "leaseTerm12To13": {
+      "kind": "boundary",
+      "basis": "HK-LEASE-BOUNDARY-12M: >1 yr jumps from 0.25% to 0.50%",
+      "regional": true
+    }
+  }
+}
